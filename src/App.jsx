@@ -12,6 +12,7 @@ import Dashboard from './pages/Dashboard';
 import ProductList from './pages/ProductList';
 import AddProduct from './pages/AddProduct';
 import Billing from './pages/Billing';
+import SuperAdminPanel from './pages/SuperAdminPanel';
 
 // Layout wrapper for protected pages that requires authentication and shows Navbar
 const ProtectedLayout = ({ children }) => {
@@ -25,6 +26,17 @@ const ProtectedLayout = ({ children }) => {
   );
 };
 
+// Dynamic fallback redirect component
+const FallbackRedirect = () => {
+  const token = localStorage.getItem('token');
+  const role = localStorage.getItem('role');
+  
+  if (!token) {
+    return <Navigate to="/login" replace />;
+  }
+  return role === 'SUPER_ADMIN' ? <Navigate to="/superadmin" replace /> : <Navigate to="/dashboard" replace />;
+};
+
 function App() {
   return (
     <Router>
@@ -33,7 +45,7 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
 
-        {/* Protected Dashboard, Products & Billing Routes */}
+        {/* Protected Dashboard, Products, Billing & Super Admin Routes */}
         <Route
           path="/dashboard"
           element={
@@ -74,9 +86,17 @@ function App() {
             </ProtectedLayout>
           }
         />
+        <Route
+          path="/superadmin"
+          element={
+            <ProtectedLayout>
+              <SuperAdminPanel />
+            </ProtectedLayout>
+          }
+        />
 
         {/* Default route redirect */}
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        <Route path="*" element={<FallbackRedirect />} />
       </Routes>
     </Router>
   );

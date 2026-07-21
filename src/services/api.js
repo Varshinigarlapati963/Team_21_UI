@@ -16,7 +16,7 @@ export async function apiCall(endpoint, options = {}) {
         headers
     });
 
-    if (response.status === 401) {
+    if (response.status === 401 && !endpoint.includes('/auth/login')) {
         localStorage.clear();
         window.location.href = '/login';
         return response;

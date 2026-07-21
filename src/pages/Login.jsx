@@ -30,8 +30,13 @@ const Login = () => {
         localStorage.setItem('token', data.token);
         localStorage.setItem('businessName', data.businessName);
         localStorage.setItem('tenantId', data.tenantId);
-        // Force state update in App.jsx (if any) or simply redirect
-        navigate('/dashboard');
+        localStorage.setItem('role', data.role);
+        
+        if (data.role === 'SUPER_ADMIN') {
+          navigate('/superadmin');
+        } else {
+          navigate('/dashboard');
+        }
       } else if (response) {
         const errData = await response.json().catch(() => ({}));
         setError(errData.message || 'Invalid email or password!');
